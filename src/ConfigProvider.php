@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PhpDb\ChangeIt;
+
+namespace PhpDb\Session;
+
+use Mezzio\Session\SessionPersistenceInterface;
+use PhpDb\Session\Container\DbSessionHandlerFactory;
+use PhpDb\Session\Container\PhpDbSessionPersistenceFactory;
 
 final class ConfigProvider
 {
@@ -16,17 +21,15 @@ final class ConfigProvider
     public function getDependencies(): array
     {
         return [
-            'aliases'    => [
-                // Add your service aliases here
+            'aliases'   => [
+                // PhpDbSessionPersistence is the default — async-safe, no ext-session.
+                // PhpSessionPersistenceDecorator is available for sync-only environments
+                // but is NOT aliased here. Swap the alias below to use it instead.
+                SessionPersistenceInterface::class => PhpDbSessionPersistence::class,
             ],
-            'delegators' => [
-                // Add your service delegators here
-            ],
-            'factories'  => [
-                // Add your service factories here
-            ],
-            'invokables' => [
-                // Add your invokable classes here
+            'factories' => [
+                DbSessionHandler::class        => DbSessionHandlerFactory::class,
+                PhpDbSessionPersistence::class => PhpDbSessionPersistenceFactory::class,
             ],
         ];
     }
